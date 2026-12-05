@@ -6,7 +6,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["Plus Jakarta Sans", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
         brand: {
@@ -14,7 +15,7 @@ const config: Config = {
           teal: "#0D9488",
           blue: "#2563EB",
           light: "#F8FAFC",
-          dark: "#020617",
+          dark: "#090E1A",
           success: "#16A34A",
           warning: "#F59E0B",
           danger: "#DC2626",

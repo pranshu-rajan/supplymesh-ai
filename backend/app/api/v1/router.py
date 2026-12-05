@@ -2,8 +2,10 @@ from fastapi import APIRouter
 
 from app.api.v1.endpoints.audit_logs import router as audit_logs_router
 from app.api.v1.endpoints.auth import router as auth_router
+from app.api.v1.endpoints.copilot import router as copilot_router
 from app.api.v1.endpoints.dashboard import router as dashboard_router
 from app.api.v1.endpoints.forecasting import router as forecasting_router
+from app.api.v1.endpoints.intel import router as intel_router
 from app.api.v1.endpoints.inventory import router as inventory_router
 from app.api.v1.endpoints.models import router as models_router
 from app.api.v1.endpoints.optimization import router as optimization_router
@@ -40,3 +42,5 @@ api_router.include_router(recommendations_router)
 api_router.include_router(simulations_router)
 api_router.include_router(reports_router)
 api_router.include_router(audit_logs_router)
+api_router.include_router(intel_router)
+api_router.include_router(copilot_router)

@@ -17,19 +17,25 @@ import {
 } from "recharts";
 import { Link } from "react-router-dom";
 import { KpiCard } from "@/components/shared/KpiCard";
+import { KpiSkeleton } from "@/components/shared/Skeleton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/useAuth";
+import { intelService } from "@/services/intelService";
 import { operationsService } from "@/services/operationsService";
 
 const CHART_COLORS = ["#0D9488", "#2563EB", "#F59E0B", "#DC2626", "#64748B"];
+const DISPLAY_CURRENCIES = ["USD", "EUR", "GBP", "INR", "JPY", "CAD", "SGD"];
 
 export function DashboardPage() {
+  const { activeMembership } = useAuth();
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [warehouseId, setWarehouseId] = useState("");
   const [region, setRegion] = useState("");
+  const [displayCurrency, setDisplayCurrency] = useState("USD");
 
   const filterParams = {
     start_date: startDate || undefined,
@@ -68,6 +74,20 @@ export function DashboardPage() {
     queryFn: operationsService.getDashboardRecommendations,
   });
 
+  const fxQuery = useQuery({
+    queryKey: ["fx-rates", "USD"],
+    queryFn: () => intelService.getFxRates("USD"),
+    enabled: Boolean(activeMembership),
+  });
+
+  const fxRate = fxQuery.data?.rates?.[displayCurrency] ?? 1;
+  const formatMoney = (val: number) =>
+    new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: displayCurrency,
+      maximumFractionDigits: 0,
+    }).format(val * fxRate);
+
   const s = summaryQuery.data;
 
   return (
@@ -79,18 +99,32 @@ export function DashboardPage() {
             Live SQL-aggregated KPIs across orders, inventory, fulfillment, and supplier lead times.
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setStartDate("");
-            setEndDate("");
-            setWarehouseId("");
-            setRegion("");
-          }}
-        >
-          Reset Filters
-        </Button>
+        <div className="flex items-center gap-2">
+          <select
+            aria-label="Display currency"
+            value={displayCurrency}
+            onChange={(e) => setDisplayCurrency(e.target.value)}
+            className="h-8 rounded-md border border-slate-300 bg-white px-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+          >
+            {DISPLAY_CURRENCIES.map((c) => (
+              <option key={c} value={c}>
+                FX: {c}
+              </option>
+            ))}
+          </select>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setStartDate("");
+              setEndDate("");
+              setWarehouseId("");
+              setRegion("");
+            }}
+          >
+            Reset Filters
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -149,11 +183,7 @@ export function DashboardPage() {
       </Card>
 
       {summaryQuery.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, idx) => (
-            <Card key={idx} className="h-24 animate-pulse bg-slate-100 dark:bg-slate-800" />
-          ))}
-        </div>
+        <KpiSkeleton count={8} />
       ) : summaryQuery.isError ? (
         <Card className="border-red-200 bg-red-50 text-sm text-red-700">
           Failed to load dashboard summary. Verify backend connectivity.
@@ -168,13 +198,15 @@ export function DashboardPage() {
             />
             <KpiCard
               title="Total Revenue"
-              value={`$${(s?.total_revenue ?? 0).toLocaleString()}`}
+              value={formatMoney(s?.total_revenue ?? 0)}
               formula={s?.kpi_formulas.total_revenue}
+              accent="teal"
             />
             <KpiCard
               title="Gross Profit"
-              value={`$${(s?.gross_profit ?? 0).toLocaleString()}`}
+              value={formatMoney(s?.gross_profit ?? 0)}
               formula={s?.kpi_formulas.gross_profit}
+              accent="teal"
             />
             <KpiCard title="Active Shipments" value={s?.active_shipments ?? 0} />
             <KpiCard
@@ -190,11 +222,16 @@ export function DashboardPage() {
                   : "Awaiting completed deliveries"
               }
             />
-            <KpiCard title="At-Risk Shipments" value={s?.at_risk_shipments ?? 0} />
+            <KpiCard
+              title="At-Risk Shipments"
+              value={s?.at_risk_shipments ?? 0}
+              accent={(s?.at_risk_shipments ?? 0) > 0 ? "warning" : "default"}
+            />
             <KpiCard
               title="Inventory Value"
-              value={`$${(s?.total_inventory_value ?? 0).toLocaleString()}`}
+              value={formatMoney(s?.total_inventory_value ?? 0)}
               subtitle={`Below Reorder: ${s?.products_below_reorder_level ?? 0} | Stockouts: ${s?.projected_stockouts ?? 0}`}
+              accent={(s?.projected_stockouts ?? 0) > 0 ? "danger" : "default"}
             />
             <KpiCard
               title="Avg Lead Time / Turnover"
@@ -203,7 +240,7 @@ export function DashboardPage() {
                   ? `${s.avg_supplier_lead_time}d`
                   : null
               }
-              subtitle={`Turnover: ${s?.inventory_turnover ?? "N/A"} | Avg Ship: ${s?.avg_shipping_cost !== null && s?.avg_shipping_cost !== undefined ? `$${s.avg_shipping_cost}` : "N/A"}`}
+              subtitle={`Turnover: ${s?.inventory_turnover ?? "N/A"} | Avg Ship: ${s?.avg_shipping_cost !== null && s?.avg_shipping_cost !== undefined ? `${formatMoney(s.avg_shipping_cost)}` : "N/A"}`}
             />
           </div>
 

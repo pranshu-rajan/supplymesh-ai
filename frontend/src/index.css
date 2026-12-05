@@ -5,9 +5,15 @@
 @layer base {
   body {
     font-family:
+      "Plus Jakarta Sans",
       "Inter",
       system-ui,
       -apple-system,
       sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

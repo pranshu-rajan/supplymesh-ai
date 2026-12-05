@@ -48,6 +48,14 @@ class Settings(BaseSettings):
     model_artifact_dir: str = "app/ml/artifacts"
     redis_url: str = ""
 
+    # Free Public & AI Copilot Integrations (all optional; graceful fallbacks when empty)
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.3-70b-versatile"
+    tavily_api_key: str = ""
+    ors_api_key: str = ""
+    reliefweb_appname: str = ""
+    external_api_timeout_seconds: float = 6.0
+
     @field_validator("cors_origins")
     @classmethod
     def normalize_cors_origins(cls, value: str) -> str:

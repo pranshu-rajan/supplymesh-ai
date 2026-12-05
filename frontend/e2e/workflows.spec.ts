@@ -145,6 +145,17 @@ test.describe("SupplyMesh AI Full-Stack E2E Workflows", () => {
     await page.goto("/app/audit-logs");
     await expect(page.getByRole("heading", { name: /Audit Logs/i })).toBeVisible();
 
+    // 10. Grounded RAG Copilot Drawer
+    await page.getByRole("button", { name: /Open SupplyMesh Copilot/i }).click();
+    await expect(
+      page.getByRole("dialog", { name: /SupplyMesh Grounded Copilot/i })
+    ).toBeVisible();
+    await page.getByRole("textbox", { name: /Ask SupplyMesh Copilot/i }).fill(
+      "Which products are low on stock?"
+    );
+    await page.getByRole("textbox", { name: /Ask SupplyMesh Copilot/i }).press("Enter");
+    await expect(page.getByText(/Operational Briefing|GROQ_API_KEY|PW-SKU-001/i).first()).toBeVisible();
+
     expect(errors).toEqual([]);
   });
 });

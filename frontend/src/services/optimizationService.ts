@@ -46,6 +46,9 @@ export interface RouteMetricsSummary {
     }>;
     route_distance_km: number;
     route_duration_min: number;
+    road_geometry?: [number, number][];
+    road_distance_km?: number;
+    road_duration_min?: number;
     load_kg: number;
     capacity_kg: number;
     utilization_pct: number;

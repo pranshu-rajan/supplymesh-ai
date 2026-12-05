@@ -1,5 +1,16 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -163,15 +174,50 @@ export function DelayPredictionPage() {
             </p>
             <div className="space-y-2 pt-2">
               <h3 className="text-xs font-semibold uppercase text-slate-500">
-                Contributing Risk Factors
+                Contributing Risk Factors (Directional Impact)
               </h3>
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    layout="vertical"
+                    data={prediction.top_contributing_factors.map((f, idx) => ({
+                      name: `${f.factor}: ${f.value}`,
+                      impact:
+                        (f.direction === "increases_risk" || f.direction.includes("increase")
+                          ? 1
+                          : -1) * Math.max(15, 75 - idx * 12),
+                    }))}
+                    margin={{ left: 10, right: 16 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                    <XAxis type="number" hide domain={[-100, 100]} />
+                    <YAxis type="category" dataKey="name" width={175} tick={{ fontSize: 10 }} />
+                    <ReferenceLine x={0} stroke="#94a3b8" />
+                    <Tooltip
+                      formatter={(val) => (Number(val) > 0 ? "Raises Risk" : "Lowers Risk")}
+                    />
+                    <Bar dataKey="impact" radius={3}>
+                      {prediction.top_contributing_factors.map((f, idx) => (
+                        <Cell
+                          key={idx}
+                          fill={
+                            f.direction === "increases_risk" || f.direction.includes("increase")
+                              ? "#DC2626"
+                              : "#0D9488"
+                          }
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
               {prediction.top_contributing_factors.map((f, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between rounded border border-slate-200 px-3 py-2 text-xs dark:border-slate-800"
+                  className="flex items-center justify-between rounded border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-800"
                 >
                   <span>{f.factor}</span>
-                  <span className="font-medium">{f.value}</span>
+                  <span className="font-mono font-medium">{f.value}</span>
                 </div>
               ))}
             </div>

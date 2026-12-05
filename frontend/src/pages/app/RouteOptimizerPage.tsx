@@ -1,13 +1,22 @@
 import "leaflet/dist/leaflet.css";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CircleMarker, MapContainer, Polyline, Popup, TileLayer } from "react-leaflet";
+import { CloudRain, Search } from "lucide-react";
+import {
+  CircleMarker,
+  MapContainer,
+  Polyline,
+  Popup,
+  TileLayer,
+  useMapEvents,
+} from "react-leaflet";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { extractApiError } from "@/lib/api";
+import { intelService, type GeocodeResult } from "@/services/intelService";
 import { operationsService } from "@/services/operationsService";
 import {
   optimizationService,
@@ -16,6 +25,15 @@ import {
 } from "@/services/optimizationService";
 
 const ROUTE_COLORS = ["#0D9488", "#2563EB", "#F59E0B", "#DC2626", "#7C3AED"];
+
+function MapClickStopPicker({ onPick }: { onPick: (lat: number, lon: number) => void }) {
+  useMapEvents({
+    click(e) {
+      onPick(Number(e.latlng.lat.toFixed(4)), Number(e.latlng.lng.toFixed(4)));
+    },
+  });
+  return null;
+}
 
 const DEFAULT_STOPS: RouteStopPayload[] = [
   {
@@ -56,6 +74,8 @@ export function RouteOptimizerPage() {
   const [newLon, setNewLon] = useState("-73.92");
   const [newDemand, setNewDemand] = useState("300");
   const [blockFirstLeg, setBlockFirstLeg] = useState(false);
+  const [geoQuery, setGeoQuery] = useState("");
+  const [geoHits, setGeoHits] = useState<GeocodeResult[]>([]);
   const [result, setResult] = useState<RouteOptimizeResponse | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -63,6 +83,23 @@ export function RouteOptimizerPage() {
     queryKey: ["warehouses"],
     queryFn: operationsService.listWarehouses,
   });
+
+  const selectedDepot = warehousesQuery.data?.find((w) => w.id === warehouseId);
+  const depotWeatherQuery = useQuery({
+    queryKey: ["depot-weather", selectedDepot?.id],
+    queryFn: () => intelService.getPointWeather(selectedDepot!.latitude, selectedDepot!.longitude),
+    enabled: Boolean(selectedDepot),
+  });
+
+  const handleGeocode = async () => {
+    if (geoQuery.trim().length < 2) return;
+    try {
+      const res = await intelService.geocode(geoQuery.trim());
+      setGeoHits(res.results);
+    } catch {
+      setGeoHits([]);
+    }
+  };
 
   const vehiclesQuery = useQuery({
     queryKey: ["vehicles"],
@@ -154,6 +191,46 @@ export function RouteOptimizerPage() {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <Input
+            placeholder="Search city or port to auto-fill coordinates (e.g. Hoboken, NJ)..."
+            value={geoQuery}
+            onChange={(e) => setGeoQuery(e.target.value)}
+            className="max-w-sm text-xs"
+          />
+          <Button type="button" variant="outline" size="sm" onClick={handleGeocode}>
+            <Search className="h-3.5 w-3.5" /> Lookup Place
+          </Button>
+          {depotWeatherQuery.data && depotWeatherQuery.data.status === "live" && (
+            <span className="ml-auto inline-flex items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs dark:border-slate-800 dark:bg-slate-950">
+              <CloudRain className="h-3.5 w-3.5 text-brand-blue" />
+              Depot Weather: {depotWeatherQuery.data.condition} (
+              {depotWeatherQuery.data.temperature_c}°C)
+              <StatusBadge status={depotWeatherQuery.data.severity} />
+            </span>
+          )}
+        </div>
+
+        {geoHits.length > 0 && (
+          <div className="flex flex-wrap gap-2 text-xs">
+            {geoHits.map((g, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  setNewLabel(g.city || g.label.split(",")[0]);
+                  setNewLat(String(g.latitude));
+                  setNewLon(String(g.longitude));
+                  setGeoHits([]);
+                }}
+                className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1 hover:border-brand-teal dark:border-slate-700 dark:bg-slate-900"
+              >
+                {g.label} ({g.latitude.toFixed(3)}, {g.longitude.toFixed(3)})
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="grid gap-2 border-t border-slate-200 pt-3 sm:grid-cols-5 dark:border-slate-800">
           <Input
             placeholder="Stop label"
@@ -217,8 +294,23 @@ export function RouteOptimizerPage() {
           </div>
 
           <Card className="overflow-hidden p-0">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-slate-800">
+              <span>
+                Source:{" "}
+                <strong className="font-mono text-slate-700 dark:text-slate-200">
+                  {result.optimized.distance_source}
+                </strong>
+              </span>
+              <span>Click anywhere on the map to pre-fill next stop coordinates</span>
+            </div>
             <div className="h-96 w-full">
               <MapContainer center={center} zoom={10} style={{ height: "100%", width: "100%" }}>
+                <MapClickStopPicker
+                  onPick={(lat, lon) => {
+                    setNewLat(String(lat));
+                    setNewLon(String(lon));
+                  }}
+                />
                 <TileLayer
                   attribution="&copy; OpenStreetMap contributors"
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -233,11 +325,15 @@ export function RouteOptimizerPage() {
 
                 {result.optimized.routes.map((route, rIdx) => {
                   const color = ROUTE_COLORS[rIdx % ROUTE_COLORS.length];
-                  const positions: [number, number][] = [
+                  const fallbackPositions: [number, number][] = [
                     [result.depot_latitude, result.depot_longitude],
                     ...route.stops.map((st) => [st.latitude, st.longitude] as [number, number]),
                     [result.depot_latitude, result.depot_longitude],
                   ];
+                  const positions =
+                    route.road_geometry && route.road_geometry.length > 1
+                      ? route.road_geometry
+                      : fallbackPositions;
                   return (
                     <div key={route.vehicle_id}>
                       <Polyline positions={positions} pathOptions={{ color, weight: 4 }} />
@@ -250,6 +346,7 @@ export function RouteOptimizerPage() {
                         >
                           <Popup>
                             {route.vehicle_code} • Stop #{sIdx + 1}: {st.label} ({st.demand_kg} kg)
+                            {route.road_distance_km ? ` • Road: ${route.road_distance_km} km` : ""}
                           </Popup>
                         </CircleMarker>
                       ))}

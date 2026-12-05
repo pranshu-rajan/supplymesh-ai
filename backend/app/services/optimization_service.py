@@ -41,6 +41,7 @@ from app.schemas.optimization import (
     WarehouseAllocationResponse,
 )
 from app.services.audit_service import record_audit_log
+from app.services.external_intel_service import fetch_road_route_geometry
 
 
 def _vrp_to_schema(sol: VrpSolution) -> RouteMetricsSummary:
@@ -313,6 +314,31 @@ class OptimizationService:
             self.db.commit()
             plan_id = plan.id
 
+        optimized_schema = _vrp_to_schema(optimized)
+        used_real_roads = False
+        if payload.include_road_geometry and optimized_schema.routes:
+            for route in optimized_schema.routes:
+                waypoints = (
+                    [(wh.latitude, wh.longitude)]
+                    + [(float(st["latitude"]), float(st["longitude"])) for st in route["stops"]]
+                    + [(wh.latitude, wh.longitude)]
+                )
+                road_geo = fetch_road_route_geometry(waypoints)
+                if road_geo and road_geo.get("geometry"):
+                    route["road_geometry"] = road_geo["geometry"]
+                    route["road_distance_km"] = road_geo["road_distance_km"]
+                    route["road_duration_min"] = road_geo["road_duration_min"]
+                    optimized_schema.distance_source = str(road_geo["distance_source"])
+                    used_real_roads = True
+
+        disclaimer = (
+            "Solver stop optimization uses geodesic Haversine distances; map polylines and "
+            "driving durations are enriched with live OpenRouteService/OSRM road-network geometry."
+            if used_real_roads
+            else "Distances computed via geodesic Haversine fallback (not actual road network "
+            "driving distances unless an OpenStreetMap road graph is supplied)."
+        )
+
         return RouteOptimizeResponse(
             route_plan_id=plan_id,
             warehouse_id=wh.id,
@@ -320,13 +346,10 @@ class OptimizationService:
             depot_latitude=wh.latitude,
             depot_longitude=wh.longitude,
             baseline=_vrp_to_schema(baseline),
-            optimized=_vrp_to_schema(optimized),
+            optimized=optimized_schema,
             distance_savings_pct=dist_savings,
             cost_savings_pct=cost_savings,
-            distance_disclaimer=(
-                "Distances computed via geodesic Haversine fallback (not actual road network "
-                "driving distances unless an OpenStreetMap road graph is supplied)."
-            ),
+            distance_disclaimer=disclaimer,
         )
 
     def get_route_plan(self, organization_id: uuid.UUID, plan_id: uuid.UUID) -> RoutePlanOut:

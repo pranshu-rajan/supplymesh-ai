@@ -58,6 +58,7 @@ class RouteOptimizeRequest(BaseModel):
     max_route_duration_min: int = Field(default=720, ge=60, le=1440)
     blocked_stop_pairs: list[tuple[int, int]] = Field(default_factory=list)
     save_plan: bool = True
+    include_road_geometry: bool = True
 
 
 class RouteMetricsSummary(BaseModel):

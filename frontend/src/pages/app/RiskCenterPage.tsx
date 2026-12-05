@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
+import { ExternalLink, Globe, RefreshCw } from "lucide-react";
+import { DetailDrawer } from "@/components/shared/DetailDrawer";
 import { PaginationBar } from "@/components/shared/PaginationBar";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { extractApiError } from "@/lib/api";
-import { intelligenceService } from "@/services/intelligenceService";
+import { intelService } from "@/services/intelService";
+import { intelligenceService, type RiskAlertItem } from "@/services/intelligenceService";
 
 export function RiskCenterPage() {
   const { activeRole } = useAuth();
@@ -21,12 +24,20 @@ export function RiskCenterPage() {
   const [page, setPage] = useState(1);
   const [severity, setSeverity] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [newsQuery, setNewsQuery] = useState("port congestion freight shipping strike");
+  const [useTavily, setUseTavily] = useState(false);
+  const [selectedAlert, setSelectedAlert] = useState<RiskAlertItem | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   const summaryQuery = useQuery({
     queryKey: ["risks-summary"],
     queryFn: intelligenceService.getRiskSummary,
+  });
+
+  const disruptionsQuery = useQuery({
+    queryKey: ["global-disruptions", newsQuery, useTavily],
+    queryFn: () => intelService.getDisruptions(newsQuery, useTavily),
   });
 
   const risksQuery = useQuery({
@@ -135,10 +146,14 @@ export function RiskCenterPage() {
           {risksQuery.data?.items.map((alert) => (
             <div key={alert.id} className="space-y-2 py-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAlert(alert)}
+                  className="flex items-center gap-2 text-left hover:underline"
+                >
                   <StatusBadge status={alert.severity} />
                   <span className="font-semibold">{alert.title}</span>
-                </div>
+                </button>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={alert.status} />
                   {canMutate && alert.status !== "resolved" && (
@@ -180,6 +195,104 @@ export function RiskCenterPage() {
           />
         )}
       </Card>
+
+      {/* External Live Supply Chain Disruption Feed (GDELT / Tavily) */}
+      <Card className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Globe className="h-4 w-4 text-brand-teal" />
+            <div>
+              <h2 className="text-base font-semibold">Live Global Disruption Feed</h2>
+              <p className="text-xs text-slate-500">
+                Real-time logistics, port, and freight news via{" "}
+                <span className="font-mono">
+                  {disruptionsQuery.data?.provider ?? "gdelt_doc_2.0"}
+                </span>{" "}
+                (cached 6h).
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              aria-label="Global disruption topic"
+              value={newsQuery}
+              onChange={(e) => setNewsQuery(e.target.value)}
+              className="w-56 text-xs"
+            />
+            <label className="flex items-center gap-1.5 text-xs">
+              <input
+                type="checkbox"
+                checked={useTavily}
+                onChange={(e) => setUseTavily(e.target.checked)}
+              />
+              <span>Prefer Tavily</span>
+            </label>
+          </div>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2">
+          {disruptionsQuery.data?.articles.slice(0, 6).map((art, idx) => (
+            <a
+              key={idx}
+              href={art.url}
+              target="_blank"
+              rel="noreferrer"
+              className="flex flex-col justify-between rounded-md border border-slate-200 p-3 text-xs transition-colors hover:border-brand-teal dark:border-slate-800"
+            >
+              <div className="space-y-1">
+                <div className="flex items-start justify-between gap-2 font-medium text-brand-navy dark:text-slate-100">
+                  <span>{art.title}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                </div>
+                {art.snippet && <p className="line-clamp-2 text-slate-500">{art.snippet}</p>}
+              </div>
+              <p className="mt-2 font-mono text-[10px] text-slate-400">
+                {art.source}
+                {art.country ? ` • ${art.country}` : ""}
+              </p>
+            </a>
+          ))}
+          {disruptionsQuery.data?.articles.length === 0 && (
+            <p className="text-xs text-slate-400">
+              No matching external disruption articles retrieved right now.
+            </p>
+          )}
+        </div>
+      </Card>
+
+      <DetailDrawer
+        open={Boolean(selectedAlert)}
+        onClose={() => setSelectedAlert(null)}
+        title={selectedAlert?.title ?? "Alert Details"}
+        subtitle={
+          selectedAlert
+            ? `${selectedAlert.alert_type.replace(/_/g, " ")} • ${selectedAlert.entity_type}`
+            : undefined
+        }
+      >
+        {selectedAlert && (
+          <div className="space-y-4 text-xs">
+            <div className="flex items-center gap-2">
+              <StatusBadge status={selectedAlert.severity} />
+              <StatusBadge status={selectedAlert.status} />
+            </div>
+            <p className="text-sm text-slate-700 dark:text-slate-300">
+              {selectedAlert.description}
+            </p>
+            <div className="rounded-md border border-teal-200 bg-teal-50 p-3 text-teal-900 dark:border-teal-900/40 dark:bg-teal-950/30 dark:text-teal-200">
+              <strong>Recommended Action:</strong> {selectedAlert.recommendation}
+            </div>
+            <div>
+              <p className="mb-1.5 font-semibold uppercase tracking-wider text-slate-500">
+                Verified Database Evidence
+              </p>
+              <pre className="overflow-x-auto rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] dark:border-slate-800 dark:bg-slate-950">
+                {JSON.stringify(selectedAlert.evidence, null, 2)}
+              </pre>
+            </div>
+          </div>
+        )}
+      </DetailDrawer>
     </div>
   );
 }

@@ -71,6 +71,33 @@ vi.mock("@/services/operationsService", () => ({
   },
 }));
 
+vi.mock("@/services/intelService", () => ({
+  intelService: {
+    getCapabilities: vi.fn().mockResolvedValue({
+      groq_configured: true,
+      groq_model: "llama-3.3-70b-versatile",
+      tavily_configured: false,
+      openrouteservice_configured: false,
+      zero_key_apis: ["open-meteo", "gdelt_doc_2.0", "frankfurter_ecb", "osrm_photon"],
+    }),
+    getFxRates: vi.fn().mockResolvedValue({
+      status: "live",
+      source: "frankfurter_ecb",
+      base: "USD",
+      date: "2026-12-05",
+      rates: { USD: 1, EUR: 0.92, INR: 84.5 },
+    }),
+    askCopilot: vi.fn().mockResolvedValue({
+      answer: "SKU-101 requires replenishment based on verified inventory thresholds.",
+      provider: "groq",
+      model: "llama-3.3-70b-versatile",
+      grounded_sources: ["tenant_sql_db", "docs_tfidf"],
+      citations: [{ label: "Low-Stock Inventory", source_type: "database", route: "/app/inventory" }],
+      warning: null,
+    }),
+  },
+}));
+
 vi.mock("@/services/intelligenceService", () => ({
   intelligenceService: {
     getRiskSummary: vi.fn().mockResolvedValue({
@@ -136,11 +163,33 @@ describe("SupplyMesh AI Auth, Routing & Phase 3 Dashboard", () => {
 
   it("renders real dashboard KPIs and shows N/A for missing delivery metrics", async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const mockAuth: AuthContextValue = {
+      user: null,
+      activeMembership: {
+        membership_id: "m-1",
+        organization_id: "org-1",
+        organization_name: "Test Org",
+        organization_slug: "test-org",
+        is_demo: false,
+        role: "administrator",
+        status: "active",
+      },
+      activeRole: "administrator",
+      isLoading: false,
+      isAuthenticated: true,
+      login: vi.fn(),
+      loginDemo: vi.fn(),
+      logout: vi.fn(),
+      refreshMe: vi.fn(),
+      switchOrganization: vi.fn(),
+    };
     render(
       <QueryClientProvider client={qc}>
-        <MemoryRouter>
-          <DashboardPage />
-        </MemoryRouter>
+        <AuthContext.Provider value={mockAuth}>
+          <MemoryRouter>
+            <DashboardPage />
+          </MemoryRouter>
+        </AuthContext.Provider>
       </QueryClientProvider>
     );
     expect(await screen.findByText("12")).toBeInTheDocument();
@@ -253,5 +302,31 @@ describe("SupplyMesh AI Auth, Routing & Phase 3 Dashboard", () => {
     fireEvent.focus(searchInput);
     fireEvent.change(searchInput, { target: { value: "SKU" } });
     expect(await screen.findByText(/Thermal Scanner/i)).toBeInTheDocument();
+
+    // Open Command Palette via button
+    fireEvent.click(screen.getByRole("button", { name: /Open command palette/i }));
+    expect(screen.getByRole("dialog", { name: /Command palette/i })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    // Open SupplyMesh Copilot drawer and ask a grounded question
+    fireEvent.click(screen.getByRole("button", { name: /Open SupplyMesh Copilot/i }));
+    const copilotDialog = screen.getByRole("dialog", { name: /SupplyMesh Grounded Copilot/i });
+    expect(copilotDialog).toBeInTheDocument();
+
+    const promptInput = screen.getByRole("textbox", { name: /Ask SupplyMesh Copilot/i });
+    fireEvent.change(promptInput, { target: { value: "Which SKUs need replenishment?" } });
+    fireEvent.submit(promptInput.closest("form")!);
+    expect(
+      await screen.findByText(/SKU-101 requires replenishment based on verified inventory thresholds\./i)
+    ).toBeInTheDocument();
+  });
+
+  it("switches Engine Inspector tabs on LandingPage cleanly", () => {
+    window.history.pushState({}, "", "/");
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /OR \/ VRP/i }));
+    expect(screen.getByText(/Operations Research & PostGIS Spatial Engine/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /RAG & Live/i }));
+    expect(screen.getByText(/Grounded Hybrid RAG & Free Public Feeds/i)).toBeInTheDocument();
   });
 });

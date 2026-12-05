@@ -91,6 +91,10 @@ Verify: open `http://localhost:5173`. The landing page banner should display `AP
    - `JWT_AUDIENCE=supplymesh-api`
    - `CORS_ORIGINS=https://<your-vercel-app>.vercel.app`
    - `MODEL_ARTIFACT_DIR=app/ml/artifacts`
+   - *(Optional Free-Tier AI & Live Intel Keys — all core & zero-key APIs work without them)*:
+     - `GROQ_API_KEY=<optional Groq free key>` (`llama-3.3-70b-versatile`)
+     - `TAVILY_API_KEY=<optional Tavily free key (1,000 credits/mo)>`
+     - `ORS_API_KEY=<optional OpenRouteService free key (2,000 routes/day)>`
 5. Run Alembic migrations against Neon (starting in Phase 2) using `DIRECT_DATABASE_URL` before serving live traffic.
 
 ---

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MapPin, Plus } from "lucide-react";
+import { CloudRain, MapPin, Plus } from "lucide-react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { extractApiError } from "@/lib/api";
+import { intelService } from "@/services/intelService";
 import { operationsService } from "@/services/operationsService";
 import type { NearestWarehouse } from "@/types/operations";
 
@@ -34,6 +35,12 @@ export function WarehousesPage() {
   const warehousesQuery = useQuery({
     queryKey: ["warehouses"],
     queryFn: operationsService.listWarehouses,
+  });
+
+  const whWeatherQuery = useQuery({
+    queryKey: ["warehouses-weather"],
+    queryFn: intelService.getWarehousesWeather,
+    enabled: (warehousesQuery.data?.length ?? 0) > 0,
   });
 
   const whInventoryQuery = useQuery({
@@ -181,45 +188,59 @@ export function WarehousesPage() {
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {warehousesQuery.data?.map((w) => (
-          <Card key={w.id} className="space-y-3">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="font-mono text-xs text-slate-500">{w.warehouse_code}</p>
-                <h2 className="text-lg font-semibold">{w.name}</h2>
-                <p className="text-xs text-slate-500">
-                  {w.city}, {w.country}
+        {warehousesQuery.data?.map((w) => {
+          const wx = whWeatherQuery.data?.find((item) => item.warehouse_id === w.id)?.weather;
+          return (
+            <Card key={w.id} className="space-y-3">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="font-mono text-xs text-slate-500">{w.warehouse_code}</p>
+                  <h2 className="text-lg font-semibold">{w.name}</h2>
+                  <p className="text-xs text-slate-500">
+                    {w.city}, {w.country}
+                  </p>
+                </div>
+                <StatusBadge status={w.operating_status} />
+              </div>
+
+              {wx && wx.status === "live" && (
+                <div className="flex items-center justify-between rounded border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-950">
+                  <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                    <CloudRain className="h-3.5 w-3.5 text-brand-blue" />
+                    {wx.condition} •{" "}
+                    <span className="font-mono tabular-nums">{wx.temperature_c}°C</span>
+                  </span>
+                  <StatusBadge status={wx.severity} />
+                </div>
+              )}
+
+              <div className="space-y-1 text-xs">
+                <div className="flex justify-between">
+                  <span>Capacity Utilization</span>
+                  <span className="font-mono font-medium tabular-nums">{w.utilization_pct}%</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                  <div
+                    className="h-full bg-brand-teal"
+                    style={{ width: `${Math.min(100, w.utilization_pct)}%` }}
+                  />
+                </div>
+                <p className="text-slate-500">
+                  Units On Hand: {w.total_units_on_hand} • Low-Stock SKUs: {w.low_stock_count}
                 </p>
               </div>
-              <StatusBadge status={w.operating_status} />
-            </div>
 
-            <div className="space-y-1 text-xs">
-              <div className="flex justify-between">
-                <span>Capacity Utilization</span>
-                <span className="font-medium">{w.utilization_pct}%</span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                <div
-                  className="h-full bg-brand-teal"
-                  style={{ width: `${Math.min(100, w.utilization_pct)}%` }}
-                />
-              </div>
-              <p className="text-slate-500">
-                Units On Hand: {w.total_units_on_hand} • Low-Stock SKUs: {w.low_stock_count}
-              </p>
-            </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full"
-              onClick={() => setSelectedWhId(w.id)}
-            >
-              Inspect Stock Levels
-            </Button>
-          </Card>
-        ))}
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={() => setSelectedWhId(w.id)}
+              >
+                Inspect Stock Levels
+              </Button>
+            </Card>
+          );
+        })}
       </div>
 
       {selectedWhId && (

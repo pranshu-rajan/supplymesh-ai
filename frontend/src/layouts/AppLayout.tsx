@@ -1,8 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Bell, Bot, Command, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ColdStartBanner } from "@/components/shared/ColdStartBanner";
+import { CommandPalette } from "@/components/shared/CommandPalette";
+import { CopilotDrawer } from "@/components/shared/CopilotDrawer";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +19,8 @@ export function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [copilotOpen, setCopilotOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
 
@@ -74,6 +78,17 @@ export function AppLayout() {
     setDarkMode(next);
     document.documentElement.classList.toggle("dark", next);
   };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((p) => !p);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -254,6 +269,28 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label="Open command palette"
+              onClick={() => setCommandOpen(true)}
+              className="hidden gap-1.5 text-xs sm:inline-flex"
+            >
+              <Command className="h-3.5 w-3.5" />
+              <span className="font-mono text-[10px] text-slate-400">Ctrl K</span>
+            </Button>
+
+            <Button
+              variant="primary"
+              size="sm"
+              aria-label="Open SupplyMesh Copilot"
+              onClick={() => setCopilotOpen(true)}
+              className="gap-1.5 text-xs"
+            >
+              <Bot className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Copilot</span>
+            </Button>
+
             {/* Notification Panel */}
             <div className="relative">
               <Button
@@ -336,6 +373,15 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onOpenCopilot={() => setCopilotOpen(true)}
+        darkMode={darkMode}
+        onToggleTheme={toggleTheme}
+      />
+      <CopilotDrawer open={copilotOpen} onClose={() => setCopilotOpen(false)} />
     </div>
   );
 }
