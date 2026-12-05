@@ -75,7 +75,7 @@ vi.mock("@/services/intelService", () => ({
   intelService: {
     getCapabilities: vi.fn().mockResolvedValue({
       groq_configured: true,
-      groq_model: "llama-3.3-70b-versatile",
+      groq_model: "openai/gpt-oss-120b",
       tavily_configured: false,
       openrouteservice_configured: false,
       zero_key_apis: ["open-meteo", "gdelt_doc_2.0", "frankfurter_ecb", "osrm_photon"],
@@ -90,7 +90,7 @@ vi.mock("@/services/intelService", () => ({
     askCopilot: vi.fn().mockResolvedValue({
       answer: "SKU-101 requires replenishment based on verified inventory thresholds.",
       provider: "groq",
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       grounded_sources: ["tenant_sql_db", "docs_tfidf"],
       citations: [{ label: "Low-Stock Inventory", source_type: "database", route: "/app/inventory" }],
       warning: null,

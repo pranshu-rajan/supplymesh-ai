@@ -50,7 +50,7 @@ class Settings(BaseSettings):
 
     # Free Public & AI Copilot Integrations (all optional; graceful fallbacks when empty)
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     tavily_api_key: str = ""
     ors_api_key: str = ""
     reliefweb_appname: str = ""

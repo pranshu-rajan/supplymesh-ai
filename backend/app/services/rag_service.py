@@ -293,6 +293,25 @@ def _format_compact_prompt_context(
     return "\n".join(lines)[:9500]
 
 
+def _clean_doc_excerpt(raw: str, max_chars: int = 340) -> str:
+    """Extract clean, complete lines from a markdown chunk without mid-word truncation."""
+    lines: list[str] = []
+    for line in raw.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        cleaned = stripped.lstrip("-* ").replace("**", "").replace("`", "")
+        if cleaned:
+            lines.append(cleaned)
+        if sum(len(x) for x in lines) >= max_chars:
+            break
+    joined = " ".join(lines)
+    if len(joined) > max_chars:
+        cut = joined[:max_chars].rsplit(" ", 1)[0].rstrip(",;:-")
+        return f"{cut}."
+    return joined
+
+
 def _build_deterministic_fallback(
     question: str,
     snapshot: dict[str, Any],
@@ -302,47 +321,53 @@ def _build_deterministic_fallback(
 ) -> str:
     org = snapshot["organization"]
     parts = [
-        f"### Operational Briefing for {org['name']} (`{org['base_currency']}`)",
+        f"### Operational Briefing — {org['name']} (`{org['base_currency']}`)",
         (
-            f"- **Active Orders**: {org['active_orders']} | "
-            f"**Observed Revenue**: {org['base_currency']} {org['revenue']:,.2f}"
+            f"- **Active Orders:** {org['active_orders']} | "
+            f"**Observed Revenue:** {org['base_currency']} {org['revenue']:,.2f}"
         ),
     ]
+
     if snapshot["low_stock"]:
-        items = ", ".join(
-            (
-                f"`{x['sku']}` at `{x['warehouse']}` "
-                f"({x['available']} avail <= ROP {x['reorder_level']})"
+        parts.append("")
+        parts.append("#### Priority Low-Stock Items")
+        for x in snapshot["low_stock"][:5]:
+            parts.append(
+                f"- `{x['sku']}` at `{x['warehouse']}` — "
+                f"**{x['available']}** available (ROP `{x['reorder_level']}`)"
             )
-            for x in snapshot["low_stock"][:4]
-        )
-        parts.append(f"- **Low-Stock Priority Items**: {items}")
     else:
-        parts.append("- **Low-Stock Items**: No SKUs currently below reorder threshold.")
+        parts.append("- **Low-Stock Items:** No SKUs currently below reorder threshold.")
 
     if snapshot["open_alerts"]:
-        alerts = "; ".join(
-            f"[{a['severity'].upper()}] {a['title']}" for a in snapshot["open_alerts"][:3]
-        )
-        parts.append(f"- **Open Risk Alerts**: {alerts}")
+        parts.append("")
+        parts.append("#### Open Risk Alerts")
+        for a in snapshot["open_alerts"][:4]:
+            parts.append(f"- **[{a['severity'].upper()}]** {a['title']}")
 
     if snapshot["top_delay_risk_shipments"]:
-        ships = ", ".join(
-            f"`{s['tracking_number']}` ({int(s['delay_prob'] * 100)}% {s['risk']})"
-            for s in snapshot["top_delay_risk_shipments"][:3]
-        )
-        parts.append(f"- **Highest Delay-Risk Shipments**: {ships}")
+        parts.append("")
+        parts.append("#### Highest Delay-Risk Shipments")
+        for s in snapshot["top_delay_risk_shipments"][:4]:
+            parts.append(
+                f"- `{s['tracking_number']}` ({s['mode']}) — "
+                f"**{int(s['delay_prob'] * 100)}%** (`{s['risk']}`)"
+            )
 
     if weather_notes:
-        wx = "; ".join(
-            f"{w['warehouse']} ({w['city']}): {w['condition']}, {w['severity']}"
-            for w in weather_notes[:3]
-        )
-        parts.append(f"- **Warehouse Weather (Open-Meteo)**: {wx}")
+        parts.append("")
+        parts.append("#### Warehouse Weather (Open-Meteo)")
+        for w in weather_notes[:4]:
+            parts.append(
+                f"- `{w['warehouse']}` ({w['city']}): {w['condition']}, "
+                f"{w['temp_c']}°C (`{w['severity']}`)"
+            )
 
     if web_articles:
-        news = "; ".join(f"{a['title']} ({a['source']})" for a in web_articles[:3])
-        parts.append(f"- **External Disruption Intel**: {news}")
+        parts.append("")
+        parts.append("#### External Disruption Intel")
+        for art in web_articles[:4]:
+            parts.append(f"- {art['title']} ({art['source']})")
 
     if doc_chunks and any(
         kw in question.lower()
@@ -357,10 +382,15 @@ def _build_deterministic_fallback(
             "milp",
             "forecast",
             "delay",
+            "risk",
         ]
     ):
         top = doc_chunks[0]
-        parts.append(f"- **Methodology (`{top['doc']}`)**: {top['content'][:280]}...")
+        excerpt = _clean_doc_excerpt(top["content"])
+        if excerpt:
+            parts.append("")
+            parts.append(f"#### Reference (`{top['doc']}`)")
+            parts.append(excerpt)
 
     return "\n".join(parts)
 
@@ -481,7 +511,7 @@ def answer_copilot_question(
             messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": question})
 
-    candidate_models = [settings.groq_model, "llama-3.1-8b-instant"]
+    candidate_models = [settings.groq_model, "openai/gpt-oss-20b", "llama-3.1-8b-instant"]
     last_err = ""
     for model_name in dict.fromkeys(candidate_models):
         try:

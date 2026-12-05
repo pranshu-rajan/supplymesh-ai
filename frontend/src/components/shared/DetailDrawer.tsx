@@ -7,10 +7,18 @@ interface DetailDrawerProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  wide?: boolean;
   children: ReactNode;
 }
 
-export function DetailDrawer({ open, onClose, title, subtitle, children }: DetailDrawerProps) {
+export function DetailDrawer({
+  open,
+  onClose,
+  title,
+  subtitle,
+  wide = false,
+  children,
+}: DetailDrawerProps) {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -33,7 +41,7 @@ export function DetailDrawer({ open, onClose, title, subtitle, children }: Detai
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900"
+        className={`relative z-10 flex h-full w-full ${wide ? "max-w-2xl" : "max-w-lg"} flex-col border-l border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900`}
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
           <div>
