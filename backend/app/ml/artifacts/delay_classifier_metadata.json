@@ -1,0 +1,650 @@
+{
+  "model_name": "delay_classifier_gradient_boosting_classifier",
+  "display_name": "Gradient Boosting Classifier",
+  "model_type": "binary_classification_delay_risk",
+  "version": "1.0.0",
+  "training_date": "2026-12-05T12:52:39.153355+00:00",
+  "dataset_source": "DataCo SMART Supply Chain (order-level non-canceled shipments)",
+  "dataset_hash": "fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6",
+  "train_samples": 44027,
+  "validation_samples": 9435,
+  "test_samples": 9435,
+  "calibration_applied": false,
+  "validation_metrics": {
+    "accuracy": 0.6945,
+    "precision": 0.8733,
+    "recall": 0.5431,
+    "f1_score": 0.6697,
+    "roc_auc": 0.7484,
+    "pr_auc": 0.8361,
+    "brier_score": 0.1887,
+    "confusion_matrix": {
+      "tn": 3631,
+      "fp": 424,
+      "fn": 2458,
+      "tp": 2922
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.6952,
+    "precision": 0.8888,
+    "recall": 0.5375,
+    "f1_score": 0.6699,
+    "roc_auc": 0.7419,
+    "pr_auc": 0.8357,
+    "brier_score": 0.1884,
+    "confusion_matrix": {
+      "tn": 3641,
+      "fp": 365,
+      "fn": 2511,
+      "tp": 2918
+    }
+  },
+  "roc_curve": [
+    {
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "x": 0.0,
+      "y": 0.2588
+    },
+    {
+      "x": 0.005,
+      "y": 0.2826
+    },
+    {
+      "x": 0.015,
+      "y": 0.3098
+    },
+    {
+      "x": 0.0307,
+      "y": 0.361
+    },
+    {
+      "x": 0.0389,
+      "y": 0.3923
+    },
+    {
+      "x": 0.0507,
+      "y": 0.4185
+    },
+    {
+      "x": 0.0622,
+      "y": 0.4515
+    },
+    {
+      "x": 0.0771,
+      "y": 0.4968
+    },
+    {
+      "x": 0.0904,
+      "y": 0.5345
+    },
+    {
+      "x": 0.1158,
+      "y": 0.5612
+    },
+    {
+      "x": 0.1358,
+      "y": 0.5734
+    },
+    {
+      "x": 0.1675,
+      "y": 0.5937
+    },
+    {
+      "x": 0.2366,
+      "y": 0.6259
+    },
+    {
+      "x": 0.3784,
+      "y": 0.6937
+    },
+    {
+      "x": 0.5584,
+      "y": 0.779
+    },
+    {
+      "x": 0.6048,
+      "y": 0.8075
+    },
+    {
+      "x": 0.6463,
+      "y": 0.8283
+    },
+    {
+      "x": 0.6742,
+      "y": 0.8403
+    },
+    {
+      "x": 0.7289,
+      "y": 0.8657
+    },
+    {
+      "x": 0.7943,
+      "y": 0.8954
+    },
+    {
+      "x": 0.8475,
+      "y": 0.9212
+    },
+    {
+      "x": 0.9006,
+      "y": 0.9503
+    },
+    {
+      "x": 0.9571,
+      "y": 0.9784
+    },
+    {
+      "x": 1.0,
+      "y": 1.0
+    }
+  ],
+  "pr_curve": [
+    {
+      "x": 0.0,
+      "y": 1.0
+    },
+    {
+      "x": 0.2632,
+      "y": 1.0
+    },
+    {
+      "x": 0.2813,
+      "y": 0.989
+    },
+    {
+      "x": 0.308,
+      "y": 0.9676
+    },
+    {
+      "x": 0.3607,
+      "y": 0.9413
+    },
+    {
+      "x": 0.3907,
+      "y": 0.9327
+    },
+    {
+      "x": 0.4185,
+      "y": 0.9184
+    },
+    {
+      "x": 0.4458,
+      "y": 0.9105
+    },
+    {
+      "x": 0.4793,
+      "y": 0.9019
+    },
+    {
+      "x": 0.5281,
+      "y": 0.8893
+    },
+    {
+      "x": 0.5432,
+      "y": 0.8859
+    },
+    {
+      "x": 0.5668,
+      "y": 0.86
+    },
+    {
+      "x": 0.5778,
+      "y": 0.8446
+    },
+    {
+      "x": 0.6042,
+      "y": 0.8127
+    },
+    {
+      "x": 0.6556,
+      "y": 0.7464
+    },
+    {
+      "x": 0.7593,
+      "y": 0.666
+    },
+    {
+      "x": 0.8038,
+      "y": 0.6465
+    },
+    {
+      "x": 0.8259,
+      "y": 0.6359
+    },
+    {
+      "x": 0.8386,
+      "y": 0.6289
+    },
+    {
+      "x": 0.8655,
+      "y": 0.6167
+    },
+    {
+      "x": 0.8946,
+      "y": 0.6044
+    },
+    {
+      "x": 0.919,
+      "y": 0.5964
+    },
+    {
+      "x": 0.949,
+      "y": 0.5893
+    },
+    {
+      "x": 0.9744,
+      "y": 0.5816
+    },
+    {
+      "x": 1.0,
+      "y": 0.5754
+    }
+  ],
+  "model_comparison": [
+    {
+      "model_name": "Dummy Classifier",
+      "val_metrics": {
+        "accuracy": 0.5702,
+        "precision": 0.5702,
+        "recall": 1.0,
+        "f1_score": 0.7263,
+        "roc_auc": 0.5,
+        "pr_auc": 0.5702,
+        "brier_score": 0.4298,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 4055,
+          "fn": 0,
+          "tp": 5380
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.5754,
+        "precision": 0.5754,
+        "recall": 1.0,
+        "f1_score": 0.7305,
+        "roc_auc": 0.5,
+        "pr_auc": 0.5754,
+        "brier_score": 0.4246,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 4006,
+          "fn": 0,
+          "tp": 5429
+        }
+      }
+    },
+    {
+      "model_name": "Logistic Regression",
+      "val_metrics": {
+        "accuracy": 0.6966,
+        "precision": 0.8808,
+        "recall": 0.5411,
+        "f1_score": 0.6704,
+        "roc_auc": 0.7415,
+        "pr_auc": 0.8335,
+        "brier_score": 0.1889,
+        "confusion_matrix": {
+          "tn": 3661,
+          "fp": 394,
+          "fn": 2469,
+          "tp": 2911
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.6948,
+        "precision": 0.8859,
+        "recall": 0.539,
+        "f1_score": 0.6702,
+        "roc_auc": 0.7481,
+        "pr_auc": 0.8384,
+        "brier_score": 0.188,
+        "confusion_matrix": {
+          "tn": 3629,
+          "fp": 377,
+          "fn": 2503,
+          "tp": 2926
+        }
+      }
+    },
+    {
+      "model_name": "K-Nearest Neighbors",
+      "val_metrics": {
+        "accuracy": 0.6761,
+        "precision": 0.757,
+        "recall": 0.6362,
+        "f1_score": 0.6914,
+        "roc_auc": 0.7415,
+        "pr_auc": 0.8172,
+        "brier_score": 0.1987,
+        "confusion_matrix": {
+          "tn": 2956,
+          "fp": 1099,
+          "fn": 1957,
+          "tp": 3423
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.6718,
+        "precision": 0.7405,
+        "recall": 0.6613,
+        "f1_score": 0.6986,
+        "roc_auc": 0.7371,
+        "pr_auc": 0.8165,
+        "brier_score": 0.1999,
+        "confusion_matrix": {
+          "tn": 2748,
+          "fp": 1258,
+          "fn": 1839,
+          "tp": 3590
+        }
+      }
+    },
+    {
+      "model_name": "Decision Tree Classifier",
+      "val_metrics": {
+        "accuracy": 0.6956,
+        "precision": 0.8415,
+        "recall": 0.5743,
+        "f1_score": 0.6827,
+        "roc_auc": 0.7381,
+        "pr_auc": 0.7918,
+        "brier_score": 0.1903,
+        "confusion_matrix": {
+          "tn": 3473,
+          "fp": 582,
+          "fn": 2290,
+          "tp": 3090
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.694,
+        "precision": 0.8727,
+        "recall": 0.5482,
+        "f1_score": 0.6734,
+        "roc_auc": 0.7293,
+        "pr_auc": 0.7999,
+        "brier_score": 0.191,
+        "confusion_matrix": {
+          "tn": 3572,
+          "fp": 434,
+          "fn": 2453,
+          "tp": 2976
+        }
+      }
+    },
+    {
+      "model_name": "Random Forest Classifier",
+      "val_metrics": {
+        "accuracy": 0.6951,
+        "precision": 0.8629,
+        "recall": 0.5532,
+        "f1_score": 0.6741,
+        "roc_auc": 0.7464,
+        "pr_auc": 0.8357,
+        "brier_score": 0.1888,
+        "confusion_matrix": {
+          "tn": 3582,
+          "fp": 473,
+          "fn": 2404,
+          "tp": 2976
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.6953,
+        "precision": 0.8851,
+        "recall": 0.5406,
+        "f1_score": 0.6712,
+        "roc_auc": 0.7469,
+        "pr_auc": 0.838,
+        "brier_score": 0.1882,
+        "confusion_matrix": {
+          "tn": 3625,
+          "fp": 381,
+          "fn": 2494,
+          "tp": 2935
+        }
+      }
+    },
+    {
+      "model_name": "Gaussian Naive Bayes",
+      "val_metrics": {
+        "accuracy": 0.6347,
+        "precision": 0.9146,
+        "recall": 0.3963,
+        "f1_score": 0.553,
+        "roc_auc": 0.7406,
+        "pr_auc": 0.8283,
+        "brier_score": 0.3197,
+        "confusion_matrix": {
+          "tn": 3856,
+          "fp": 199,
+          "fn": 3248,
+          "tp": 2132
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.6376,
+        "precision": 0.9181,
+        "recall": 0.4065,
+        "f1_score": 0.5635,
+        "roc_auc": 0.7447,
+        "pr_auc": 0.836,
+        "brier_score": 0.3174,
+        "confusion_matrix": {
+          "tn": 3809,
+          "fp": 197,
+          "fn": 3222,
+          "tp": 2207
+        }
+      }
+    },
+    {
+      "model_name": "Linear SVM (Calibrated)",
+      "val_metrics": {
+        "accuracy": 0.6963,
+        "precision": 0.8615,
+        "recall": 0.5571,
+        "f1_score": 0.6766,
+        "roc_auc": 0.7418,
+        "pr_auc": 0.8335,
+        "brier_score": 0.1899,
+        "confusion_matrix": {
+          "tn": 3573,
+          "fp": 482,
+          "fn": 2383,
+          "tp": 2997
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.6953,
+        "precision": 0.8684,
+        "recall": 0.5544,
+        "f1_score": 0.6768,
+        "roc_auc": 0.7472,
+        "pr_auc": 0.838,
+        "brier_score": 0.1889,
+        "confusion_matrix": {
+          "tn": 3550,
+          "fp": 456,
+          "fn": 2419,
+          "tp": 3010
+        }
+      }
+    },
+    {
+      "model_name": "Gradient Boosting Classifier",
+      "val_metrics": {
+        "accuracy": 0.6945,
+        "precision": 0.8733,
+        "recall": 0.5431,
+        "f1_score": 0.6697,
+        "roc_auc": 0.7484,
+        "pr_auc": 0.8361,
+        "brier_score": 0.1887,
+        "confusion_matrix": {
+          "tn": 3631,
+          "fp": 424,
+          "fn": 2458,
+          "tp": 2922
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.6952,
+        "precision": 0.8888,
+        "recall": 0.5375,
+        "f1_score": 0.6699,
+        "roc_auc": 0.7419,
+        "pr_auc": 0.8357,
+        "brier_score": 0.1884,
+        "confusion_matrix": {
+          "tn": 3641,
+          "fp": 365,
+          "fn": 2511,
+          "tp": 2918
+        }
+      }
+    },
+    {
+      "model_name": "XGBoost Classifier",
+      "val_metrics": {
+        "accuracy": 0.6956,
+        "precision": 0.8688,
+        "recall": 0.5491,
+        "f1_score": 0.6729,
+        "roc_auc": 0.7471,
+        "pr_auc": 0.8357,
+        "brier_score": 0.1888,
+        "confusion_matrix": {
+          "tn": 3609,
+          "fp": 446,
+          "fn": 2426,
+          "tp": 2954
+        }
+      },
+      "test_metrics": {
+        "accuracy": 0.6957,
+        "precision": 0.8798,
+        "recall": 0.5458,
+        "f1_score": 0.6736,
+        "roc_auc": 0.7404,
+        "pr_auc": 0.8358,
+        "brier_score": 0.1889,
+        "confusion_matrix": {
+          "tn": 3601,
+          "fp": 405,
+          "fn": 2466,
+          "tp": 2963
+        }
+      }
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "num__hist_mode_delay_rate",
+      "importance": 1.1406
+    },
+    {
+      "feature": "cat__shipping_mode_First Class",
+      "importance": 0.5669
+    },
+    {
+      "feature": "cat__shipping_mode_Standard Class",
+      "importance": 0.05923
+    },
+    {
+      "feature": "num__scheduled_shipping_days",
+      "importance": 0.05135
+    },
+    {
+      "feature": "num__order_value",
+      "importance": 0.01699
+    },
+    {
+      "feature": "cat__order_region_Southern Europe",
+      "importance": 0.01118
+    },
+    {
+      "feature": "num__order_quantity",
+      "importance": 0.01079
+    },
+    {
+      "feature": "num__hist_region_delay_rate",
+      "importance": 0.00947
+    },
+    {
+      "feature": "cat__order_region_Northern Europe",
+      "importance": 0.00858
+    },
+    {
+      "feature": "num__order_dayofweek",
+      "importance": 0.00541
+    },
+    {
+      "feature": "cat__shipping_mode_Same Day",
+      "importance": 0.00532
+    },
+    {
+      "feature": "num__order_month",
+      "importance": 0.00417
+    },
+    {
+      "feature": "cat__category_name_Indoor/Outdoor Games",
+      "importance": 0.00397
+    },
+    {
+      "feature": "cat__category_name_Cardio Equipment",
+      "importance": 0.00258
+    },
+    {
+      "feature": "cat__market_USCA",
+      "importance": 0.00211
+    }
+  ],
+  "risk_thresholds": {
+    "low": "< 0.30",
+    "medium": "0.30 - < 0.60",
+    "high": "0.60 - < 0.80",
+    "critical": ">= 0.80"
+  },
+  "excluded_leakage_columns": [
+    "Days for shipping (real)",
+    "Delivery Status",
+    "shipping date (DateOrders)",
+    "Order Profit Per Order",
+    "Benefit per order"
+  ],
+  "feature_schema": {
+    "columns": [
+      "shipping_mode",
+      "scheduled_shipping_days",
+      "category_name",
+      "customer_segment",
+      "order_region",
+      "market",
+      "order_month",
+      "order_dayofweek",
+      "is_weekend",
+      "order_quantity",
+      "order_value",
+      "hist_region_delay_rate",
+      "hist_mode_delay_rate"
+    ]
+  },
+  "dependencies": {
+    "python": "3.11.9",
+    "scikit_learn": "1.6.1",
+    "xgboost": "2.1.4",
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  },
+  "limitations": [
+    "Predicts pre-dispatch delay risk associations from historical order attributes; feature attributions (SHAP) do not prove causal mechanisms.",
+    "Historical DataCo shipments exclude real-time weather, customs holds, and live carrier congestion.",
+    "Orders with Shipping canceled status were excluded because they lack a realized delivery outcome."
+  ]
+}

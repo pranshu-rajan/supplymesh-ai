@@ -1,0 +1,670 @@
+{
+  "model_name": "demand_forecast_linear_regression",
+  "display_name": "Linear Regression",
+  "model_type": "regression_demand_forecasting",
+  "version": "1.0.0",
+  "training_date": "2026-12-05T12:51:45.324877+00:00",
+  "dataset_source": "DataCo SMART Supply Chain (top 25 active SKUs daily observed sales)",
+  "dataset_hash": "fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6",
+  "train_samples": 17073,
+  "validation_samples": 3365,
+  "test_samples": 1314,
+  "residual_std": 7.0603,
+  "validation_metrics": {
+    "mae": 3.9238,
+    "rmse": 7.0631,
+    "wape": 0.2691,
+    "smape": 1.1238,
+    "r2": 0.9001
+  },
+  "test_metrics": {
+    "mae": 7.6435,
+    "rmse": 10.7458,
+    "wape": 0.2232,
+    "smape": 0.2353,
+    "r2": 0.761
+  },
+  "model_comparison": [
+    {
+      "model_name": "Naive Baseline (Lag-1)",
+      "scope": "product_daily_panel",
+      "val_metrics": {
+        "mae": 5.2024,
+        "rmse": 9.8166,
+        "wape": 0.3568,
+        "smape": 0.6333,
+        "r2": 0.807
+      },
+      "test_metrics": {
+        "mae": 10.9924,
+        "rmse": 15.5794,
+        "wape": 0.3209,
+        "smape": 0.3283,
+        "r2": 0.4976
+      }
+    },
+    {
+      "model_name": "Seasonal Naive (Lag-7)",
+      "scope": "product_daily_panel",
+      "val_metrics": {
+        "mae": 5.271,
+        "rmse": 10.0274,
+        "wape": 0.3615,
+        "smape": 0.6462,
+        "r2": 0.7987
+      },
+      "test_metrics": {
+        "mae": 10.5883,
+        "rmse": 14.7612,
+        "wape": 0.3091,
+        "smape": 0.3257,
+        "r2": 0.549
+      }
+    },
+    {
+      "model_name": "Moving Average (7-day)",
+      "scope": "product_daily_panel",
+      "val_metrics": {
+        "mae": 4.1215,
+        "rmse": 7.5214,
+        "wape": 0.2826,
+        "smape": 1.0709,
+        "r2": 0.8867
+      },
+      "test_metrics": {
+        "mae": 8.0819,
+        "rmse": 11.3764,
+        "wape": 0.236,
+        "smape": 0.2504,
+        "r2": 0.7321
+      }
+    },
+    {
+      "model_name": "Linear Regression",
+      "scope": "product_daily_panel",
+      "val_metrics": {
+        "mae": 3.9238,
+        "rmse": 7.0631,
+        "wape": 0.2691,
+        "smape": 1.1238,
+        "r2": 0.9001
+      },
+      "test_metrics": {
+        "mae": 7.6435,
+        "rmse": 10.7458,
+        "wape": 0.2232,
+        "smape": 0.2353,
+        "r2": 0.761
+      }
+    },
+    {
+      "model_name": "Ridge Regression",
+      "scope": "product_daily_panel",
+      "val_metrics": {
+        "mae": 3.9304,
+        "rmse": 7.0877,
+        "wape": 0.2695,
+        "smape": 1.125,
+        "r2": 0.8994
+      },
+      "test_metrics": {
+        "mae": 7.625,
+        "rmse": 10.7335,
+        "wape": 0.2226,
+        "smape": 0.2358,
+        "r2": 0.7615
+      }
+    },
+    {
+      "model_name": "Random Forest Regressor",
+      "scope": "product_daily_panel",
+      "val_metrics": {
+        "mae": 4.0384,
+        "rmse": 7.2152,
+        "wape": 0.2769,
+        "smape": 1.1165,
+        "r2": 0.8958
+      },
+      "test_metrics": {
+        "mae": 7.7937,
+        "rmse": 11.018,
+        "wape": 0.2275,
+        "smape": 0.2382,
+        "r2": 0.7487
+      }
+    },
+    {
+      "model_name": "Gradient Boosting Regressor",
+      "scope": "product_daily_panel",
+      "val_metrics": {
+        "mae": 4.0291,
+        "rmse": 7.2444,
+        "wape": 0.2763,
+        "smape": 1.1095,
+        "r2": 0.8949
+      },
+      "test_metrics": {
+        "mae": 7.7215,
+        "rmse": 10.8775,
+        "wape": 0.2254,
+        "smape": 0.2375,
+        "r2": 0.7551
+      }
+    },
+    {
+      "model_name": "XGBoost Regressor",
+      "scope": "product_daily_panel",
+      "val_metrics": {
+        "mae": 4.0311,
+        "rmse": 7.2422,
+        "wape": 0.2764,
+        "smape": 1.1119,
+        "r2": 0.895
+      },
+      "test_metrics": {
+        "mae": 7.7643,
+        "rmse": 10.9332,
+        "wape": 0.2267,
+        "smape": 0.238,
+        "r2": 0.7526
+      }
+    },
+    {
+      "model_name": "Holt-Winters Exponential Smoothing",
+      "scope": "aggregate_daily_series",
+      "val_metrics": {
+        "mae": 33.9449,
+        "rmse": 42.0548,
+        "wape": 0.0985,
+        "smape": 0.0985,
+        "r2": -0.2505
+      },
+      "test_metrics": {
+        "mae": 201.2137,
+        "rmse": 229.3213,
+        "wape": 1.4142,
+        "smape": 0.9859,
+        "r2": -2.5009
+      }
+    },
+    {
+      "model_name": "SARIMA(1,1,1)(1,0,1,7)",
+      "scope": "aggregate_daily_series",
+      "val_metrics": {
+        "mae": 34.0067,
+        "rmse": 41.9278,
+        "wape": 0.0987,
+        "smape": 0.0987,
+        "r2": -0.243
+      },
+      "test_metrics": {
+        "mae": 203.8396,
+        "rmse": 232.3334,
+        "wape": 1.4327,
+        "smape": 0.9902,
+        "r2": -2.5935
+      }
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "cat__category_Cleats",
+      "importance": 26.83932
+    },
+    {
+      "feature": "cat__sku_SKU-365",
+      "importance": 26.83932
+    },
+    {
+      "feature": "cat__category_Women's Apparel",
+      "importance": 21.88171
+    },
+    {
+      "feature": "cat__sku_SKU-502",
+      "importance": 21.88171
+    },
+    {
+      "feature": "cat__sku_SKU-1014",
+      "importance": 19.4856
+    },
+    {
+      "feature": "cat__category_Indoor/Outdoor Games",
+      "importance": 19.4856
+    },
+    {
+      "feature": "cat__sku_SKU-627",
+      "importance": 14.36779
+    },
+    {
+      "feature": "cat__sku_SKU-642",
+      "importance": 14.16142
+    },
+    {
+      "feature": "cat__category_Electronics",
+      "importance": 11.23098
+    },
+    {
+      "feature": "cat__category_Accessories",
+      "importance": 10.3808
+    },
+    {
+      "feature": "cat__category_Trade-In",
+      "importance": 9.19189
+    },
+    {
+      "feature": "cat__category_Cardio Equipment",
+      "importance": 9.14998
+    },
+    {
+      "feature": "cat__sku_SKU-191",
+      "importance": 9.14998
+    },
+    {
+      "feature": "cat__sku_SKU-565",
+      "importance": 7.22814
+    },
+    {
+      "feature": "cat__category_Girls' Apparel",
+      "importance": 7.22814
+    }
+  ],
+  "actual_vs_predicted_sample": [
+    {
+      "date": "2017-05-10",
+      "sku": "SKU-1004",
+      "actual": 13.0,
+      "predicted": 16.54
+    },
+    {
+      "date": "2017-05-12",
+      "sku": "SKU-365",
+      "actual": 63.0,
+      "predicted": 72.07
+    },
+    {
+      "date": "2017-05-14",
+      "sku": "SKU-957",
+      "actual": 11.0,
+      "predicted": 12.85
+    },
+    {
+      "date": "2017-05-17",
+      "sku": "SKU-191",
+      "actual": 30.0,
+      "predicted": 33.92
+    },
+    {
+      "date": "2017-05-19",
+      "sku": "SKU-957",
+      "actual": 12.0,
+      "predicted": 13.5
+    },
+    {
+      "date": "2017-05-22",
+      "sku": "SKU-191",
+      "actual": 33.0,
+      "predicted": 34.5
+    },
+    {
+      "date": "2017-05-24",
+      "sku": "SKU-627",
+      "actual": 25.0,
+      "predicted": 30.7
+    },
+    {
+      "date": "2017-05-27",
+      "sku": "SKU-1073",
+      "actual": 13.0,
+      "predicted": 14.6
+    },
+    {
+      "date": "2017-05-29",
+      "sku": "SKU-627",
+      "actual": 42.0,
+      "predicted": 31.02
+    },
+    {
+      "date": "2017-06-01",
+      "sku": "SKU-1073",
+      "actual": 12.0,
+      "predicted": 14.69
+    },
+    {
+      "date": "2017-06-03",
+      "sku": "SKU-502",
+      "actual": 68.0,
+      "predicted": 60.51
+    },
+    {
+      "date": "2017-06-06",
+      "sku": "SKU-1014",
+      "actual": 58.0,
+      "predicted": 54.16
+    },
+    {
+      "date": "2017-06-08",
+      "sku": "SKU-502",
+      "actual": 58.0,
+      "predicted": 60.95
+    },
+    {
+      "date": "2017-06-11",
+      "sku": "SKU-1014",
+      "actual": 82.0,
+      "predicted": 54.26
+    },
+    {
+      "date": "2017-06-13",
+      "sku": "SKU-403",
+      "actual": 29.0,
+      "predicted": 21.33
+    },
+    {
+      "date": "2017-06-16",
+      "sku": "SKU-1004",
+      "actual": 16.0,
+      "predicted": 16.33
+    },
+    {
+      "date": "2017-06-18",
+      "sku": "SKU-403",
+      "actual": 14.0,
+      "predicted": 21.11
+    },
+    {
+      "date": "2017-06-21",
+      "sku": "SKU-1004",
+      "actual": 15.0,
+      "predicted": 16.28
+    },
+    {
+      "date": "2017-06-23",
+      "sku": "SKU-365",
+      "actual": 91.0,
+      "predicted": 70.13
+    },
+    {
+      "date": "2017-06-25",
+      "sku": "SKU-957",
+      "actual": 15.0,
+      "predicted": 13.06
+    },
+    {
+      "date": "2017-06-28",
+      "sku": "SKU-365",
+      "actual": 66.0,
+      "predicted": 69.36
+    },
+    {
+      "date": "2017-06-30",
+      "sku": "SKU-957",
+      "actual": 12.0,
+      "predicted": 13.39
+    },
+    {
+      "date": "2017-07-03",
+      "sku": "SKU-191",
+      "actual": 39.0,
+      "predicted": 33.97
+    },
+    {
+      "date": "2017-07-05",
+      "sku": "SKU-627",
+      "actual": 27.0,
+      "predicted": 30.64
+    },
+    {
+      "date": "2017-07-08",
+      "sku": "SKU-191",
+      "actual": 16.0,
+      "predicted": 35.53
+    },
+    {
+      "date": "2017-07-10",
+      "sku": "SKU-627",
+      "actual": 14.0,
+      "predicted": 29.26
+    },
+    {
+      "date": "2017-07-13",
+      "sku": "SKU-1073",
+      "actual": 13.0,
+      "predicted": 14.76
+    },
+    {
+      "date": "2017-07-15",
+      "sku": "SKU-502",
+      "actual": 52.0,
+      "predicted": 59.2
+    },
+    {
+      "date": "2017-07-18",
+      "sku": "SKU-1073",
+      "actual": 19.0,
+      "predicted": 14.53
+    },
+    {
+      "date": "2017-07-20",
+      "sku": "SKU-502",
+      "actual": 68.0,
+      "predicted": 59.17
+    },
+    {
+      "date": "2017-07-23",
+      "sku": "SKU-1014",
+      "actual": 67.0,
+      "predicted": 55.57
+    },
+    {
+      "date": "2017-07-25",
+      "sku": "SKU-403",
+      "actual": 19.0,
+      "predicted": 21.0
+    },
+    {
+      "date": "2017-07-28",
+      "sku": "SKU-1014",
+      "actual": 52.0,
+      "predicted": 54.68
+    },
+    {
+      "date": "2017-07-30",
+      "sku": "SKU-403",
+      "actual": 23.0,
+      "predicted": 21.13
+    },
+    {
+      "date": "2017-08-02",
+      "sku": "SKU-1004",
+      "actual": 12.0,
+      "predicted": 16.59
+    },
+    {
+      "date": "2017-08-04",
+      "sku": "SKU-365",
+      "actual": 69.0,
+      "predicted": 69.26
+    },
+    {
+      "date": "2017-08-07",
+      "sku": "SKU-1004",
+      "actual": 17.0,
+      "predicted": 16.17
+    },
+    {
+      "date": "2017-08-09",
+      "sku": "SKU-365",
+      "actual": 86.0,
+      "predicted": 71.75
+    },
+    {
+      "date": "2017-08-11",
+      "sku": "SKU-957",
+      "actual": 17.0,
+      "predicted": 13.14
+    },
+    {
+      "date": "2017-08-14",
+      "sku": "SKU-191",
+      "actual": 47.0,
+      "predicted": 33.88
+    },
+    {
+      "date": "2017-08-16",
+      "sku": "SKU-957",
+      "actual": 8.0,
+      "predicted": 13.28
+    },
+    {
+      "date": "2017-08-19",
+      "sku": "SKU-191",
+      "actual": 22.0,
+      "predicted": 34.85
+    },
+    {
+      "date": "2017-08-21",
+      "sku": "SKU-627",
+      "actual": 41.0,
+      "predicted": 29.79
+    },
+    {
+      "date": "2017-08-24",
+      "sku": "SKU-1073",
+      "actual": 12.0,
+      "predicted": 14.55
+    },
+    {
+      "date": "2017-08-26",
+      "sku": "SKU-627",
+      "actual": 23.0,
+      "predicted": 29.64
+    },
+    {
+      "date": "2017-08-29",
+      "sku": "SKU-1073",
+      "actual": 14.0,
+      "predicted": 14.82
+    },
+    {
+      "date": "2017-08-31",
+      "sku": "SKU-502",
+      "actual": 65.0,
+      "predicted": 59.81
+    },
+    {
+      "date": "2017-09-03",
+      "sku": "SKU-1014",
+      "actual": 72.0,
+      "predicted": 54.55
+    },
+    {
+      "date": "2017-09-05",
+      "sku": "SKU-502",
+      "actual": 49.0,
+      "predicted": 60.77
+    },
+    {
+      "date": "2017-09-08",
+      "sku": "SKU-1014",
+      "actual": 26.0,
+      "predicted": 54.49
+    },
+    {
+      "date": "2017-09-10",
+      "sku": "SKU-403",
+      "actual": 24.0,
+      "predicted": 21.58
+    },
+    {
+      "date": "2017-09-13",
+      "sku": "SKU-1004",
+      "actual": 13.0,
+      "predicted": 16.35
+    },
+    {
+      "date": "2017-09-15",
+      "sku": "SKU-403",
+      "actual": 20.0,
+      "predicted": 21.26
+    },
+    {
+      "date": "2017-09-18",
+      "sku": "SKU-1004",
+      "actual": 24.0,
+      "predicted": 16.07
+    },
+    {
+      "date": "2017-09-20",
+      "sku": "SKU-365",
+      "actual": 95.0,
+      "predicted": 70.23
+    },
+    {
+      "date": "2017-09-22",
+      "sku": "SKU-957",
+      "actual": 17.0,
+      "predicted": 13.09
+    },
+    {
+      "date": "2017-09-25",
+      "sku": "SKU-365",
+      "actual": 59.0,
+      "predicted": 69.89
+    },
+    {
+      "date": "2017-09-27",
+      "sku": "SKU-957",
+      "actual": 7.0,
+      "predicted": 13.31
+    },
+    {
+      "date": "2017-09-30",
+      "sku": "SKU-191",
+      "actual": 32.0,
+      "predicted": 32.74
+    },
+    {
+      "date": "2017-10-02",
+      "sku": "SKU-957",
+      "actual": 4.0,
+      "predicted": 12.68
+    }
+  ],
+  "feature_schema": {
+    "columns": [
+      "sku",
+      "category",
+      "day_of_week",
+      "month",
+      "quarter",
+      "is_weekend",
+      "lag_1",
+      "lag_7",
+      "lag_14",
+      "lag_28",
+      "rolling_mean_7",
+      "rolling_mean_14",
+      "rolling_mean_28",
+      "rolling_std_7",
+      "avg_unit_price"
+    ],
+    "horizon_modes": [
+      7,
+      30,
+      90
+    ],
+    "forecast_strategy": "recursive_origin_shifted"
+  },
+  "dependencies": {
+    "python": "3.11.9",
+    "scikit_learn": "1.6.1",
+    "xgboost": "2.1.4",
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  },
+  "limitations": [
+    "Forecasts observed historical sales from DataCo rather than unconstrained true demand (unrecorded stockouts may censor demand).",
+    "Trained on the top 25 highest-volume SKUs; long-tail SKUs with sparse sales fall back to category/price/lag heuristics.",
+    "Multi-step horizons (30d, 90d) accumulate recursive prediction uncertainty."
+  ]
+}

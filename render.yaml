@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: supplymesh-ai-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: APP_NAME
+        value: SupplyMesh AI
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: MODEL_ARTIFACT_DIR
+        value: app/ml/artifacts
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: JWT_ISSUER
+        value: supplymesh-ai
+      - key: JWT_AUDIENCE
+        value: supplymesh-api
+      - key: CORS_ORIGINS
+        sync: false
