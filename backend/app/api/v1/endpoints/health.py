@@ -9,6 +9,21 @@ from app.schemas.health import HealthResponse, ReadinessResponse
 router = APIRouter(tags=["Health"])
 
 
+@router.api_route("/", methods=["GET", "HEAD"], status_code=status.HTTP_200_OK)
+def root_info() -> dict[str, str]:
+    """Root landing metadata so browser visits and HEAD / checks return 200 OK."""
+    settings = get_settings()
+    return {
+        "service": settings.app_name,
+        "status": "ok",
+        "environment": settings.app_env,
+        "health": "/health",
+        "ready": "/ready",
+        "docs": "/docs",
+        "api_prefix": settings.api_v1_prefix,
+    }
+
+
 @router.get("/health", response_model=HealthResponse, status_code=status.HTTP_200_OK)
 def health_check() -> HealthResponse:
     """Liveness probe used by Render and local orchestration."""

@@ -5,6 +5,16 @@ from app.main import app
 client = TestClient(app)
 
 
+def test_root_endpoint_returns_ok_for_get_and_head() -> None:
+    get_resp = client.get("/")
+    assert get_resp.status_code == 200
+    assert get_resp.json()["status"] == "ok"
+    assert get_resp.json()["health"] == "/health"
+
+    head_resp = client.head("/")
+    assert head_resp.status_code == 200
+
+
 def test_health_endpoint_returns_ok() -> None:
     response = client.get("/health")
     assert response.status_code == 200
